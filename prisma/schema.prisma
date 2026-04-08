@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Doctor {
+  id        String     @id @default(cuid())
+  userId    String     // Clerk user ID
+  name      String     // Mandatory
+  specialty String?
+  chamber   String?
+  floorNumber Int?
+  roomNumber Int?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  
+  // Relationship to patients
+  patients  Patient[]
+  
+  @@index([userId])
+}
+
+model Patient {
+  id        String     @id @default(cuid())
+  serialNumber Int     // Auto-incremented per doctor, starts at 1 for each doctor
+  doctorId  String
+  doctor    Doctor     @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  
+  name      String
+  age       Int?
+  sex       String?    // Can be: "Male", "Female", "Other"
+  visitType String     // Can be: "New Visit", "Show Report", "Follow Up"
+  status    String     @default("Pending") // Can be: "Visited", "Pending"
+  presentConfirmed Boolean @default(false)
+  
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  
+  // Composite unique constraint: each doctor has unique serial numbers
+  @@unique([doctorId, serialNumber])
+  @@index([doctorId])
+  @@index([createdAt])
+}

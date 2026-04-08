@@ -109,6 +109,11 @@ function PublicPatientListContent() {
   const visitedCount = patients.filter((p) => p.status === "Visited").length;
   const pendingCount = patients.filter((p) => p.status === "Pending").length;
 
+  // Find next patient (lowest serial number with status "Pending" and presentConfirmed = true)
+  const nextPatient = patients
+    .filter((p) => p.status === "Pending" && p.presentConfirmed)
+    .sort((a, b) => a.serialNumber - b.serialNumber)[0] || null;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100">
       <main className="max-w-4xl mx-auto px-3 md:px-4 py-4 md:py-8">
@@ -184,6 +189,34 @@ function PublicPatientListContent() {
             <p className="text-lg md:text-3xl font-bold text-yellow-600">{pendingCount}</p>
           </div>
         </div>
+
+        {/* Next Patient Section */}
+        {nextPatient && (
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 mb-8 text-white">
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <p className="text-blue-100 text-sm mb-1">Serial Number</p>
+                <p className="text-4xl md:text-5xl font-bold">{nextPatient.serialNumber}</p>
+              </div>
+              <div>
+                <p className="text-blue-100 text-sm mb-1">Patient Name</p>
+                <p className="text-2xl md:text-3xl font-bold">{nextPatient.name}</p>
+              </div>
+              <div>
+                <p className="text-blue-100 text-sm mb-1">Age</p>
+                <p className="text-xl md:text-2xl font-semibold">{nextPatient.age || "N/A"}</p>
+              </div>
+              <div>
+                <p className="text-blue-100 text-sm mb-1">Sex</p>
+                <p className="text-xl md:text-2xl font-semibold">{nextPatient.sex || "N/A"}</p>
+              </div>
+              <div className="col-span-2">
+                <p className="text-blue-100 text-sm mb-1">Visit Type</p>
+                <p className="text-xl md:text-2xl font-semibold">{nextPatient.visitType}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Patient List */}
         {patients.length === 0 ? (
